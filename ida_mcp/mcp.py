@@ -778,8 +778,7 @@ def open_database(
         log_path=str(TRACE.path),
         mcp_id=mcp_id if isinstance(mcp_id, str) else None,
         hint=(
-            "Use execute_python with IDAPython (ida_* modules) to analyze the "
-            "database."
+            "Use execute_python with IDAPython (ida_* modules) to analyze the database."
         ),
     )
 

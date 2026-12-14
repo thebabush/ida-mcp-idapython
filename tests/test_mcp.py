@@ -871,7 +871,6 @@ def test_claude_hook_link_attaches_transcript_to_tool_call(
     def reference(query: str) -> str:
         return f"ref:{query}"
 
-
     link_file = write_hook_link(
         "claude",
         "toolu_01XYZ",
@@ -1030,7 +1029,6 @@ def test_tool_arguments_meta_is_not_promoted_to_request_metadata(
     def reference(query: str) -> str:
         return f"ref:{query}"
 
-
     with pytest.raises(JsonRpcException, match="_meta"):
         mcp_api.mcp.registry.methods["tools/call"](
             "reference",
@@ -1063,7 +1061,6 @@ def test_copilot_native_request_meta_records_session_path(
     @mcp_api.tool(read_only=True)
     def reference(query: str) -> str:
         return f"ref:{query}"
-
 
     response = mcp_api.mcp.registry.methods["tools/call"](
         "reference",
