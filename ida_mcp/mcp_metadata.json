@@ -125,13 +125,13 @@
       },
       {
         "name": "execute_python",
-        "description": "Run Python (IDAPython and the ida-domain API) against the binary open in IDA:\ndecompile a function to Hex-Rays pseudocode, disassemble (disasm) instructions,\nenumerate functions, strings, imports, exports, symbols, segments and sections,\nfind cross references (xrefs to/from an address, callers, callees, call graph),\nget the function at an address, inspect or apply types and structs, rename\nfunctions and variables, add comments, and patch bytes. Returns the result plus\nstdout/stderr. Look up API names with reference first.",
+        "description": "Run IDAPython against the binary open in IDA:\ndecompile a function to Hex-Rays pseudocode, disassemble (disasm) instructions,\nenumerate functions, strings, imports, exports, symbols, segments and sections,\nfind cross references (xrefs to/from an address, callers, callees, call graph),\nget the function at an address, inspect or apply types and structs, rename\nfunctions and variables, add comments, and patch bytes. Returns the result plus\nstdout/stderr.",
         "inputSchema": {
           "type": "object",
           "properties": {
             "code": {
               "type": "string",
-              "description": "Python code that runs against an already-open database. Call reference(query) first; do not guess the API shape. `db` is the current ida-domain Database, and `ida_domain` is also imported globally. Imports, variables, and definitions persist for this agent's database lease. A single or trailing expression is returned. For function-style code, define run(db), execute(db), or main(db); it is invoked automatically when there is no trailing expression."
+              "description": "IDAPython code (IDA 9.5 ida_* modules and idautils) that runs against an already-open database. If unsure of an API, introspect it with dir() or help() instead of guessing. Imports, variables, and definitions persist for this agent's database lease. A single or trailing expression is returned. For function-style code, define main(); it is invoked automatically when there is no trailing expression."
             },
             "instance_id": {
               "anyOf": [
@@ -173,26 +173,6 @@
             "stderr"
           ],
           "additionalProperties": false
-        }
-      },
-      {
-        "name": "reference",
-        "description": "Look up the IDA Pro ida-domain Python API by task or name, e.g.\n\"decompile function\", \"xrefs to address\", \"list strings\",\n\"rename local variable\", \"struct type\". Returns API signatures and usage\nexamples for IDA analysis via execute_python.",
-        "inputSchema": {
-          "type": "object",
-          "properties": {
-            "query": {
-              "type": "string",
-              "description": "Class, method, or reverse-engineering concept to look up in the IDA reference."
-            }
-          },
-          "required": [
-            "query"
-          ]
-        },
-        "title": "Search IDA API reference",
-        "annotations": {
-          "readOnlyHint": true
         }
       },
       {

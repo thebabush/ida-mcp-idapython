@@ -1,9 +1,10 @@
 """Official IDA MCP server built on the IDA Nexus library.
 
-This server exposes a compact surface for the ida-domain API:
+Fork: IDAPython-only surface (IDA 9.5 ``ida_*`` modules); the ida-domain
+reference tool is removed and descriptions no longer point at ida-domain.
+
 - open_database(...): attach to a GUI database or shared idalib worker
-- execute_python(code): run Python against an already-open database
-- reference(query): look up the active ida-domain API reference
+- execute_python(code): run IDAPython against an already-open database
 - list_databases(): discover registered GUI and idalib database instances
 - save_database(...): explicitly save an active database
 - close_database(...): release this MCP server's handle and lease
@@ -86,9 +87,6 @@ from ida_nexus import (
     PythonExecutionResult,
     RemoteError,
     SaveDatabaseResult,
-)
-from ida_nexus import (
-    reference as lookup_reference,
 )
 from zeromcp import McpServer, McpToolError
 
@@ -780,8 +778,8 @@ def open_database(
         log_path=str(TRACE.path),
         mcp_id=mcp_id if isinstance(mcp_id, str) else None,
         hint=(
-            "Call reference(query) to inspect the IDA Domain API before using "
-            "execute_python; `db` and `ida_domain` are available globally."
+            "Use execute_python with IDAPython (ida_* modules) to analyze the "
+            "database."
         ),
     )
 
@@ -791,12 +789,11 @@ async def execute_python(
     code: Annotated[
         str,
         (
-            "Python code that runs against an already-open database. Call reference(query) "
-            "first; do not guess the API shape. `db` is the current ida-domain Database, "
-            "and `ida_domain` is also imported globally. Imports, variables, and "
+            "IDAPython code (IDA 9.5 ida_* modules and idautils) that runs against "
+            "an already-open database. If unsure of an API, introspect it with "
+            "dir() or help() instead of guessing. Imports, variables, and "
             "definitions persist for this agent's database lease. A single or trailing "
-            "expression is returned. For function-style code, define run(db), "
-            "execute(db), or main(db); "
+            "expression is returned. For function-style code, define main(); "
             "it is invoked automatically when there is no trailing expression."
         ),
     ],
@@ -812,13 +809,13 @@ async def execute_python(
         ),
     ] = EXECUTE_TIMEOUT_SECONDS,
 ) -> PythonExecutionResult:
-    """Run Python (IDAPython and the ida-domain API) against the binary open in IDA:
+    """Run IDAPython against the binary open in IDA:
     decompile a function to Hex-Rays pseudocode, disassemble (disasm) instructions,
     enumerate functions, strings, imports, exports, symbols, segments and sections,
     find cross references (xrefs to/from an address, callers, callees, call graph),
     get the function at an address, inspect or apply types and structs, rename
     functions and variables, add comments, and patch bytes. Returns the result plus
-    stdout/stderr. Look up API names with reference first.
+    stdout/stderr.
     """
 
     # Resolve an omitted current target once so concurrent open_database calls
@@ -873,22 +870,6 @@ async def execute_python(
             with suppress(Exception):
                 await asyncio.shield(operation)
         raise
-
-
-@tool(title="Search IDA API reference", read_only=True)
-def reference(
-    query: Annotated[
-        str,
-        "Class, method, or reverse-engineering concept to look up in the IDA reference.",
-    ],
-) -> str:
-    """Look up the IDA Pro ida-domain Python API by task or name, e.g.
-    "decompile function", "xrefs to address", "list strings",
-    "rename local variable", "struct type". Returns API signatures and usage
-    examples for IDA analysis via execute_python.
-    """
-
-    return lookup_reference(query)
 
 
 def _get_idausr_dir() -> Path:

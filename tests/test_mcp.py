@@ -864,7 +864,13 @@ def test_claude_hook_link_attaches_transcript_to_tool_call(
         ),
     )
     monkeypatch.setattr(mcp_api, "_AGENT_SESSION_PATH_FIELD", "claude_session_path")
-    monkeypatch.setattr(mcp_api, "lookup_reference", lambda query: f"ref:{query}")
+    # The fork has no reference tool; register a throwaway one on a copy.
+    monkeypatch.setattr(mcp_api.mcp.tools, "methods", dict(mcp_api.mcp.tools.methods))
+
+    @mcp_api.tool(read_only=True)
+    def reference(query: str) -> str:
+        return f"ref:{query}"
+
 
     link_file = write_hook_link(
         "claude",
@@ -1017,7 +1023,13 @@ def test_tool_arguments_meta_is_not_promoted_to_request_metadata(
         ),
     )
     monkeypatch.setattr(mcp_api, "_AGENT_SESSION_PATH_FIELD", "claude_session_path")
-    monkeypatch.setattr(mcp_api, "lookup_reference", lambda query: f"ref:{query}")
+    # The fork has no reference tool; register a throwaway one on a copy.
+    monkeypatch.setattr(mcp_api.mcp.tools, "methods", dict(mcp_api.mcp.tools.methods))
+
+    @mcp_api.tool(read_only=True)
+    def reference(query: str) -> str:
+        return f"ref:{query}"
+
 
     with pytest.raises(JsonRpcException, match="_meta"):
         mcp_api.mcp.registry.methods["tools/call"](
@@ -1045,7 +1057,13 @@ def test_copilot_native_request_meta_records_session_path(
         ),
     )
     monkeypatch.setattr(mcp_api, "_AGENT_SESSION_PATH_FIELD", "copilot_session_path")
-    monkeypatch.setattr(mcp_api, "lookup_reference", lambda query: f"ref:{query}")
+    # The fork has no reference tool; register a throwaway one on a copy.
+    monkeypatch.setattr(mcp_api.mcp.tools, "methods", dict(mcp_api.mcp.tools.methods))
+
+    @mcp_api.tool(read_only=True)
+    def reference(query: str) -> str:
+        return f"ref:{query}"
+
 
     response = mcp_api.mcp.registry.methods["tools/call"](
         "reference",

@@ -228,7 +228,7 @@ for (const [kind, discoverable] of [
     assert.equal(host.status.length, 0);
     if (kind === "omp") {
       assert.equal(
-        host.tools.get("ida_reference")?.loadMode,
+        host.tools.get("ida_execute_python")?.loadMode,
         discoverable ? "discoverable" : "essential",
       );
     }
@@ -236,15 +236,15 @@ for (const [kind, discoverable] of [
     const cancelled = new AbortController();
     cancelled.abort();
     await assert.rejects(
-      host.execute("reference", { query: "decompile" }, cancelled.signal),
+      host.execute("execute_python", { code: "1" }, cancelled.signal),
       { name: "AbortError" },
     );
     assert.equal(mcp.connect.mock.callCount(), 0);
 
     const waiting = new AbortController();
     const cancelledCall = host.execute(
-      "reference",
-      { query: "decompile" },
+      "execute_python",
+      { code: "1" },
       waiting.signal,
     );
     const successfulCall = host.execute("list_databases");
@@ -294,7 +294,7 @@ test("startup failure reaches all callers; a later explicit call can start again
   host.start();
   await Promise.all([
     assert.rejects(
-      host.execute("reference", { query: "decompile" }),
+      host.execute("execute_python", { code: "1" }),
       (error) => error === failure,
     ),
     assert.rejects(
@@ -407,8 +407,8 @@ test("omp wraps rows to the view width", async () => {
   await new Promise<void>((done) => setImmediate(done));
   host.start();
   const rows = host.tools
-    .get("ida_reference")!
-    .renderCall({ query: "x".repeat(30) }, { expanded: false }, theme)
+    .get("ida_execute_python")!
+    .renderCall({ code: "x".repeat(30) }, { expanded: false }, theme)
     .render(20);
   assert.ok(rows.every((row) => row.length <= 20));
   assert.ok(rows.includes(""), "blank separator rows survive wrapping");

@@ -22,9 +22,6 @@
         "execute_python": {
           "eager": true
         },
-        "reference": {
-          "eager": true
-        },
         "list_databases": {
           "eager": true
         },
